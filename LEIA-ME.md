@@ -4,7 +4,9 @@
 - `index.html`: o site.
 - `f/`: as 160 imagens da cena de abertura (80 para computador, 80 para celular). Não apague.
 - `og.jpg`: a imagem que aparece quando o link é compartilhado no WhatsApp.
-- `fotos/`: está vazia. É aqui que entram as fotos do cliente.
+- `cine/`: cenas da seção cinematográfica (`cena1.webp` a `cena5.webp`) e quadros das transições (`t1/` = corda → varanda). Para incluir as transições 2→3, 3→4 e 4→5, extraia os quadros do vídeo para `cine/t2/`, `t3/`, `t4/` e troque o 0 pelo número de quadros em `const TR=[96,0,0,0]` no `index.html`. Comando: `ffmpeg -i video.mp4 -vf "fps=12,scale=1120:630" -c:v libwebp -quality 60 cine/t2/%03d.webp`.
+- `midia/`: vídeo do gato da seção Pets (`gato.mp4`) e a imagem de capa (`gato.jpg`).
+- `fotos/`: hoje tem 3 imagens **ilustrativas** de IA nas quadras (`quadra-society.jpg`, `quadra-areia.jpg`, `condominio.jpg`). Quando o cliente mandar as fotos reais, substitua com os mesmos nomes e apague a linha "Imagens ilustrativas." da seção Quadras no `index.html`.
 
 ## Como colocar as fotos (quando o cliente mandar)
 Salve como **.jpg** e com **estes nomes exatos**, tudo em minúsculo:

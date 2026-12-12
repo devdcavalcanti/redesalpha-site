@@ -114,30 +114,174 @@ a{color:inherit}
 </header>
 
 <style>
-.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:40px;background:var(--line);border:2px solid var(--line);border-radius:18px;overflow:hidden}
-.svc article{background:var(--bg);padding:28px;display:grid;gap:10px;align-content:start}
-.svc svg{width:44px;height:44px;stroke:var(--red);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.svc p{color:var(--mut)}
-.svc .go{margin-top:6px;color:var(--red2);font-weight:700;text-decoration:none;font-size:15px}
-.svc .go:hover{text-decoration:underline}
-.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
-.head p{max-width:46ch;color:var(--mut);font-size:17px}
-@media(max-width:900px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.svc{grid-template-columns:minmax(0,1fr)}}
+/* ===== Seção cinematográfica (estilo "site do café") =====
+   5 cenas realistas. Entre uma cena e outra toca uma transição:
+   - se existir vídeo (quadros em cine/tN/), ele toca no canvas;
+   - se não existir, faz uma fusão com zoom em código.
+   Para adicionar um vídeo novo: coloque os quadros em cine/t2/, t3/... e ajuste o número em TR abaixo. */
+.cine{position:relative;background:#1d1f23;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+.cine-stage{position:relative;height:min(calc(100svh - 64px),880px);min-height:540px;touch-action:pan-y;cursor:grab}
+.cine-stage:active{cursor:grabbing}
+#cineCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cine-txt{position:absolute;left:max(5vw,20px);top:50%;transform:translateY(-50%);max-width:min(520px,44vw);z-index:2}
+.cine-txt .k{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff4a3d}
+.cine-txt h2{margin-top:10px;font-size:clamp(40px,5.6vw,84px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase}
+.cine-txt p{margin-top:16px;font-size:clamp(16px,1.4vw,19px);color:#e6e6e6;max-width:40ch}
+.cine-txt .btn{margin-top:22px}
+.cine-txt>*{transition:opacity .45s,transform .6s cubic-bezier(.22,1,.36,1)}
+.cine-txt.out>*{opacity:0;transform:translateY(14px)}
+.cine-txt.out>*:nth-child(2){transition-delay:.03s}
+.cine-ui{position:absolute;left:max(5vw,20px);right:max(5vw,20px);bottom:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:3}
+.cine-dots{display:flex;gap:8px;align-items:center}
+.cine-dots button{width:26px;height:4px;padding:0;border:0;border-radius:4px;background:#ffffff4d;cursor:pointer;transition:width .3s,background .3s}
+.cine-dots button.on{width:46px;background:#fff}
+.cine-dots button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.cine-arw{display:flex;gap:10px;align-items:center}
+.cine-arw span{font-size:13px;color:#ffffffb0;margin-right:6px}
+.cine-arw button{width:52px;height:52px;border-radius:50%;border:2px solid #ffffff80;background:#0b0b0d66;color:#fff;font-size:22px;cursor:pointer;transition:background .2s,border-color .2s}
+.cine-arw button:hover{background:#e3261c;border-color:#e3261c}
+.cine-arw button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cine-note{position:absolute;right:max(5vw,20px);top:84px;font-size:12px;color:#ffffff80;z-index:3}
+.cine-load[hidden]{display:none}
+.cine-load{position:absolute;inset:0;display:grid;place-items:center;color:#ffffffa0;font-size:14px;z-index:1}
+.cine-more{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:18px max(5vw,16px);border-top:1px solid #26262b;font-size:15px;color:#a9a9ad}
+.cine-more a{color:#fff;font-weight:700;text-decoration:none;border-bottom:2px solid #e3261c}
+@media(max-width:760px){
+  .cine-stage{height:min(calc(100svh - 64px),760px);min-height:600px}
+  .cine-txt{top:auto;bottom:96px;transform:none;max-width:none;right:20px}
+  .cine-txt h2{font-size:clamp(34px,10vw,48px)}
+  .cine-arw span{display:none}
+  .cine-arw{margin-right:66px}
+}
+@media (prefers-reduced-motion:reduce){.cine-txt>*{transition:none}}
 </style>
-<section class="band" id="servicos"><div class="wrap">
-  <div class="head">
-    <h2>Seis serviços, uma equipe.</h2>
-    <p>Do apartamento no 20º andar à quadra do condomínio: a mesma equipe mede, instala e faz a manutenção.</p>
+<section class="cine" id="servicos" aria-roledescription="carrossel" aria-label="Serviços da Redes Alpha">
+  <div class="cine-stage" id="cineStage">
+    <canvas id="cineCv" role="img" aria-label="Cenas dos serviços: corda de nylon, rede de varanda, tela anti-inseto, sombrite e quadra com rede de contenção"></canvas>
+    <div class="cine-load" id="cineLoad">Carregando…</div>
+    <div class="cine-txt" id="cineTxt" aria-live="polite"></div>
+    <div class="cine-ui">
+      <div class="cine-dots" id="cineDots"></div>
+      <div class="cine-arw"><span>Arraste ou use as setas</span><button id="cinePrev" aria-label="Cena anterior">←</button><button id="cineNext" aria-label="Próxima cena">→</button></div>
+    </div>
   </div>
-  <div class="svc" id="svc"></div>
-</div></section>
+  <div class="cine-more">Também instalamos:
+    <a id="mGrama" href="#" rel="noopener">Grama sintética</a>
+    <a id="mVaral" href="#" rel="noopener">Varais de teto e parede</a>
+  </div>
+</section>
+<script>
+{
+const wa=t=>'https://wa.me/5581983510588?text='+encodeURIComponent('Olá! Vim pelo site da Redes Alpha e quero um orçamento de '+t+'.');
+document.getElementById('mGrama').href=wa('grama sintética');
+document.getElementById('mVaral').href=wa('varal');
+
+const S=[
+ {k:'Redes Alpha',h:'Tudo começa num fio.',p:'Corda de nylon de alta resistência, tecida e instalada sob medida por quem faz isso todo dia.',b:'Pedir orçamento',w:'proteção'},
+ {k:'Rede de proteção',h:'A vista continua sua.',p:'Janelas, varandas, escadas e mezaninos. Criança e pet seguros, sem perder a paisagem.',b:'Orçamento de rede de proteção',w:'rede de proteção'},
+ {k:'Tela anti-inseto',h:'Sem mosquito.',p:'O vento entra, o mosquito fica do lado de fora. Sob medida para cada janela.',b:'Orçamento de tela anti-inseto',w:'tela anti-inseto'},
+ {k:'Sombrite',h:'Sombra na medida.',p:'Garagens, áreas de lazer e jardins com menos sol e mais conforto.',b:'Orçamento de sombrite',w:'sombrite'},
+ {k:'Quadras e estrutura metálica',h:'Arena protegida.',p:'Rede de contenção e estrutura metálica para society, areia e quadras de condomínio.',b:'Orçamento de quadra',w:'rede de contenção para quadra'}
+];
+/* TR[i] = transição da cena i para a cena i+1: número de quadros em cine/t(i+1)/, ou 0 = fusão em código */
+const TR=[96,0,0,0];
+const FPS=30;
+
+const cv=document.getElementById('cineCv'),cx=cv.getContext('2d'),stage=document.getElementById('cineStage'),txt=document.getElementById('cineTxt'),ld=document.getElementById('cineLoad'),dotsEl=document.getElementById('cineDots'),sec=document.getElementById('servicos');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const key=S.map((_,i)=>{const im=new Image();im.decoding='async';im.src='cine/cena'+(i+1)+'.webp';return im});
+const trf=TR.map(()=>[]);
+function loadTr(t){if(!TR[t]||trf[t].length)return;for(let f=1;f<=TR[t];f++){const im=new Image();im.decoding='async';im.src='cine/t'+(t+1)+'/'+String(f).padStart(3,'0')+'.webp';trf[t][f-1]=im}}
+const ok=im=>im&&im.complete&&im.naturalWidth>0;
+
+let W=0,H=0,cur=0,anim=null;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);draw(key[cur])}
+/* "cover" com foco no objeto (que fica à direita das imagens): no celular o objeto fica centralizado */
+const BG='#1d1f23';
+function put(im,scale=1,alpha=1){
+  if(!ok(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,port=W/H<1;
+  let k,y;
+  if(port){k=H*.6/ih*scale;y=56+(H*.6-ih*k)/2}else{k=Math.max(W/iw,H/ih)*scale;y=(H-ih*k)/2}
+  const w=iw*k,h=ih*k,fx=port?.74:.5;let x=W/2-w*fx;if(!port)x=Math.min(0,Math.max(W-w,x));
+  cx.globalAlpha=alpha;cx.drawImage(im,x,y,w,h);cx.globalAlpha=1;
+  if(port&&scale===1){const g=cx.createLinearGradient(0,y+h*.62,0,y+h);g.addColorStop(0,'#1d1f2300');g.addColorStop(1,BG);cx.fillStyle=g;cx.fillRect(0,y+h*.62,W,h*.38+1);
+    const g2=cx.createLinearGradient(0,y,0,y+50);g2.addColorStop(0,BG);g2.addColorStop(1,'#1d1f2300');cx.fillStyle=g2;cx.fillRect(0,y,W,50)}
+}
+function draw(im){cx.fillStyle=BG;cx.fillRect(0,0,W,H);put(im)}
+
+function setText(i,show){
+  const s=S[i];
+  txt.innerHTML=`<span class="k">${s.k}</span><h2>${s.h}</h2><p>${s.p}</p><a class="btn" href="${wa(s.w)}" rel="noopener">${s.b} →</a>`;
+  if(show)requestAnimationFrame(()=>txt.classList.remove('out'));
+}
+dotsEl.innerHTML=S.map((s,i)=>`<button aria-label="Cena ${i+1}: ${s.k}"></button>`).join('');
+const dots=[...dotsEl.children];
+dots.forEach((b,i)=>b.onclick=()=>{stop();goTo(i)});
+function mark(i){dots.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-current',k===i?'true':'false')})}
+
+/* Toca a transição entre a cena a e a cena b (vizinhas). dir=1 para frente, -1 para trás */
+function play(a,b,done){
+  const t=Math.min(a,b),n=TR[t],fr=trf[t],dir=b>a?1:-1;
+  const useVideo=n&&fr.length===n&&fr.filter(ok).length>=n*.9;
+  const t0=performance.now(),dur=useVideo?n/FPS*1000:1100;
+  cancelAnimationFrame(anim);
+  const step=now=>{
+    let p=Math.min(1,(now-t0)/dur);
+    if(useVideo){
+      let f=Math.round(p*(n-1));if(dir<0)f=n-1-f;
+      let im=fr[f];for(let d=1;!ok(im)&&d<n;d++)im=fr[f-d]||fr[f+d];
+      cx.fillStyle=BG;cx.fillRect(0,0,W,H);put(im);
+    }else{
+      const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      cx.fillStyle=BG;cx.fillRect(0,0,W,H);
+      put(key[a],1+e*.12,1-e);put(key[b],1.12-e*.12,e);
+    }
+    if(p<1)anim=requestAnimationFrame(step);else{draw(key[b]);done()}
+  };
+  anim=requestAnimationFrame(step);
+}
+let busy=false,queue=null;
+function goTo(i){
+  i=(i+S.length)%S.length;if(i===cur)return;
+  if(busy){queue=i;return}
+  busy=true;txt.classList.add('out');
+  /* passo a passo até a cena pedida; da última para a primeira volta com fusão */
+  const next=(cur===S.length-1&&i===0)?0:(i>cur?cur+1:cur-1);
+  const a=cur;
+  const fin=()=>{cur=next;mark(cur);busy=false;
+    if(cur!==i){goTo(i);return}
+    setText(cur,true);loadTr(Math.min(cur,TR.length-1));
+    if(queue!==null&&queue!==cur){const q=queue;queue=null;goTo(q)}else queue=null};
+  if(a===S.length-1&&next===0){const t0=performance.now();const fade=now=>{const p=Math.min(1,(now-t0)/900);cx.fillStyle=BG;cx.fillRect(0,0,W,H);put(key[a],1,1-p);put(key[0],1.06-p*.06,p);if(p<1)anim=requestAnimationFrame(fade);else{draw(key[0]);fin()}};anim=requestAnimationFrame(fade)}
+  else play(a,next,fin);
+}
+document.getElementById('cineNext').onclick=()=>{stop();goTo(cur+1)};
+document.getElementById('cinePrev').onclick=()=>{stop();if(cur>0)goTo(cur-1)};
+sec.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();goTo(cur+1)}if(e.key==='ArrowLeft'&&cur>0){stop();goTo(cur-1)}});
+let x0=null;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;x0=e.clientX});
+stage.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>50){stop();if(dx<0)goTo(cur+1);else if(cur>0)goTo(cur-1)}});
+stage.addEventListener('pointercancel',()=>x0=null);
+
+/* Avança sozinho a cada 7 s enquanto a seção está na tela, até a pessoa mexer */
+let auto=!reduce,timer=null;
+function stop(){auto=false;clearInterval(timer)}
+new IntersectionObserver(es=>es.forEach(en=>{clearInterval(timer);if(en.isIntersecting){loadTr(0);if(auto)timer=setInterval(()=>goTo(cur+1),7000)}}),{threshold:.5}).observe(stage);
+
+key[0].onload=()=>{ld.hidden=true;draw(key[0])};if(ok(key[0])){ld.hidden=true}
+new ResizeObserver(size).observe(stage);
+setText(0,true);mark(0);size();
+}
+</script>
+
+
 
 <style>
 .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .pets{background:var(--bg2)}
-.cat{aspect-ratio:5/4;border-radius:22px;overflow:hidden;background:#cfe6f2}
-.cat svg{width:100%;height:100%;display:block}
+.cat{position:relative;margin:0;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#20242a}
+.cat video{width:100%;height:100%;display:block;object-fit:cover}
+.cat figcaption{position:absolute;right:12px;bottom:10px;font-size:12px;color:#fff;background:#0b0b0d99;padding:3px 10px;border-radius:999px}
 .quote{margin-top:24px;padding:22px 24px;border-left:3px solid var(--red);background:#0b0b0d;border-radius:0 14px 14px 0}
 .quote p{font-size:18px}
 .quote small{display:block;margin-top:10px;color:var(--mut)}
@@ -147,30 +291,9 @@ a{color:inherit}
 @media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band pets" id="pets"><div class="wrap split">
-  <div class="cat" aria-hidden="true">
-    <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc9ea"/><stop offset="1" stop-color="#e4f2f8"/></linearGradient>
-        <pattern id="mesh" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H22M0 0V22" stroke="#1b1b1b" stroke-width="1.6" opacity=".55"/></pattern>
-      </defs>
-      <rect width="500" height="400" fill="url(#sk)"/>
-      <g fill="#b9d4e2"><rect x="20" y="170" width="46" height="150"/><rect x="74" y="130" width="40" height="190"/><rect x="380" y="150" width="52" height="170"/><rect x="440" y="110" width="40" height="210"/></g>
-      <g fill="#9fbccc"><rect x="120" y="190" width="56" height="130"/><rect x="320" y="200" width="50" height="120"/></g>
-      <rect y="300" width="500" height="100" fill="#2a2a2e"/>
-      <rect y="292" width="500" height="10" fill="#3a3a40"/>
-      <rect width="500" height="400" fill="url(#mesh)"/>
-      <g transform="translate(250 300)">
-        <ellipse cx="0" cy="4" rx="92" ry="12" fill="#000" opacity=".35"/>
-        <path d="M-70 0C-78-70-40-118 0-118S78-70 70 0Z" fill="#17171a"/>
-        <path d="M58-8C100-6 118-40 104-70" stroke="#17171a" stroke-width="16" fill="none" stroke-linecap="round"/>
-        <circle cx="-6" cy="-150" r="52" fill="#17171a"/>
-        <path d="M-52-178L-46-226L-16-196ZM40-178L34-226L4-196Z" fill="#17171a"/>
-        <ellipse cx="-26" cy="-154" rx="9" ry="11" fill="#e8c547"/><ellipse cx="14" cy="-154" rx="9" ry="11" fill="#e8c547"/>
-        <ellipse cx="-26" cy="-153" rx="3" ry="9" fill="#111"/><ellipse cx="14" cy="-153" rx="3" ry="9" fill="#111"/>
-        <path d="M-12-134L-6-128L0-134" stroke="#e3261c" stroke-width="3" fill="none"/>
-      </g>
-    </svg>
-  </div>
+  <figure class="cat">
+    <video src="midia/gato.mp4" poster="midia/gato.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Gato encosta as patas na rede de proteção da varanda e a rede segura firme"></video>
+  </figure>
   <div>
     <h2>Seu gato pode olhar a rua. Só não pode cair nela.</h2>
     <p style="margin-top:16px;color:var(--mut);font-size:17px">Telamos janelas, varandas, escadas e gatis inteiros. Malha firme, bem esticada e quase invisível de longe.</p>
@@ -296,17 +419,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 
 <script>
 {
-const svcs=[
- ['Rede de proteção','Janelas, varandas, escadas e mezaninos. Segurança para crianças e pets.','<path d="M4 4h36v36H4z"/><path d="M4 16l12-12M4 28L28 4M4 40L40 4M16 40l24-24M28 40l12-12M4 16l24 24M4 4l36 36M16 4l24 24M4 28l12 12"/>'],
- ['Tela anti-inseto','Bloqueia mosquito sem bloquear a ventilação. Sob medida para cada janela.','<rect x="6" y="6" width="32" height="32" rx="2"/><path d="M6 14h32M6 22h32M6 30h32M14 6v32M22 6v32M30 6v32"/>'],
- ['Grama sintética','Varandas, playgrounds, quintais e áreas de lazer sem manutenção de jardim.','<path d="M4 38h36M8 38c0-8 2-14 4-18M14 38c0-10 1-18 4-24M22 38c0-9 3-16 6-20M30 38c0-8 2-12 5-16"/>'],
- ['Sombrite','Sombreamento para garagens, áreas de lazer e jardins. Menos sol, mais conforto.','<path d="M4 14l36-6v8L4 22z"/><path d="M8 21v17M36 15v23"/><path d="M14 30h16" stroke-dasharray="3 4"/>'],
- ['Varal','Varais de teto e parede, práticos para apartamento e área de serviço.','<path d="M4 8h36M10 8v6M34 8v6M10 14h24M14 14v10l4 4h8l4-4V14"/>'],
- ['Estrutura metálica','Suportes, coberturas e estruturas para redes de quadra e áreas externas.','<path d="M6 40V12l16-8 16 8v28M6 20h32M6 30h32M6 20l32 10M38 20L6 30"/>']
-];
-const WA='https://wa.me/5581983510588?text=';
-const waLink=t=>WA+encodeURIComponent(t);
-document.getElementById('svc').innerHTML=svcs.map(([t,d,i])=>`<article><svg viewBox="0 0 44 44" aria-hidden="true">${i}</svg><h3>${t}</h3><p>${d}</p><a class="go" href="${waLink('Olá! Vim pelo site da Redes Alpha e quero um orçamento de '+t.toLowerCase()+'.')}" rel="noopener">Orçamento de ${t.toLowerCase()} →</a></article>`).join('');
+
 
 /* FOTOS: coloque os arquivos na pasta fotos/ com estes nomes. Sem a foto, aparece o fundo de cor. */
 const courts=[
@@ -347,6 +460,17 @@ document.getElementById('prev').onclick=()=>step(-1);
 document.getElementById('next').onclick=()=>step(1);
 G.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
 
+/* Vídeo do gato: toca em loop sem som. Se o navegador não tocar o MP4, troca por uma imagem animada (WebP). */
+{const gv=document.querySelector('.cat video');
+ if(gv){
+  const swap=src=>{if(!gv.isConnected)return;const im=document.createElement('img');im.src=src;im.alt=gv.getAttribute('aria-label');im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';gv.replaceWith(im)};
+  {gv.addEventListener('click',()=>gv.paused?gv.play():gv.pause());
+   gv.muted=true;gv.addEventListener('error',()=>swap('midia/gato.webp'));
+   const tryPlay=()=>{const p=gv.play();if(p&&p.catch)p.catch(()=>swap('midia/gato.webp'))};
+   tryPlay();
+   setTimeout(()=>{if(gv.isConnected&&(gv.paused||gv.readyState<2))swap('midia/gato.webp')},2500);
+  }
+ }}
 /* ===== Cena cinematográfica (scroll-scrubbing) =====
    80 frames WebP extraídos do vídeo com ffmpeg: f/d = computador (16:9), f/m = celular (recorte 9:16).
    A rolagem vira um número P de 0 a 1, e P escolhe qual frame desenhar no canvas. */
