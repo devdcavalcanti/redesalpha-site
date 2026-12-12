@@ -6,13 +6,12 @@
 <title>Redes Alpha | Redes de proteção em Recife e Região Metropolitana</title>
 <meta name="description" content="Redes de proteção para janelas, varandas e gatis, telas anti-inseto, sombrite, grama sintética, varais e estrutura metálica. Instalação sob medida em Recife, RMR e litoral. Orçamento pelo WhatsApp.">
 <meta name="theme-color" content="#0b0b0d">
-<!-- Quando o domínio estiver definido, troque DOMINIO abaixo pelo endereço final (ex.: https://www.redesalphape.com.br/) -->
-<link rel="canonical" href="https://DOMINIO/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Redes Alpha | Proteção que não tira a sua vista">
 <meta property="og:description" content="Redes de proteção, telas, sombrite, grama sintética e varais sob medida em Recife, RMR e litoral.">
-<meta property="og:image" content="og.jpg">
+<meta property="og:image" content="https://devdcavalcanti.github.io/redesalpha-site/og.jpg">
+<meta property="og:url" content="https://devdcavalcanti.github.io/redesalpha-site/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Cpath d='M18 50L32 14l14 36' stroke='%23e3261c' stroke-width='7' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Redes Alpha",
@@ -67,7 +66,7 @@ a{color:inherit}
     <li><a href="#servicos">Serviços</a></li>
     <li><a href="#pets">Pets</a></li>
     <li><a href="#quadras">Quadras</a></li>
-    <li><a href="#obras">Obras</a></li>
+    <li hidden><a href="#obras">Obras</a></li>
     <li><a href="#areas">Onde atendemos</a></li>
     <li><a href="#contato">Contato</a></li>
   </ul>
@@ -82,11 +81,11 @@ a{color:inherit}
 .cap,.prog,.hint,.load{z-index:2}
 .load{position:absolute;right:max(5vw,16px);top:76px;font-size:13px;color:#fff;background:#0b0b0dcc;padding:6px 12px;border-radius:999px}
 .cap{position:absolute;left:max(5vw,16px);bottom:max(9vh,48px);max-width:min(620px,90vw);transition:opacity .25s,transform .25s}
-.cap h1{font-size:clamp(40px,6.4vw,80px);text-shadow:0 2px 30px #0009}
+.cap h1,.cap h2{font-size:clamp(40px,6.4vw,80px);text-shadow:0 2px 30px #0009}
 .cap p{margin-top:14px;font-size:clamp(17px,1.6vw,20px);color:#e9e9e9;text-shadow:0 1px 12px #000c}
 .cap .btn{margin-top:22px}
 .cap.c2,.cap.c3{opacity:0;transform:translateY(16px)}
-.cap h1 em{font-style:normal;color:#ff3b2f;text-shadow:0 2px 18px #000,0 0 2px #000}
+.cap h1 em,.cap h2 em{font-style:normal;color:#ff3b2f;text-shadow:0 2px 18px #000,0 0 2px #000}
 .prog{position:absolute;right:max(5vw,16px);bottom:max(9vh,48px);width:3px;height:120px;background:#ffffff30;border-radius:3px}
 .prog i{position:absolute;inset:0 0 auto 0;height:0;background:var(--red);border-radius:3px}
 .hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:13px;color:#ffffffb0}
@@ -100,11 +99,11 @@ a{color:inherit}
       <p>Redes de proteção, telas anti-inseto, sombrite, grama sintética e varais, instalados sob medida.</p>
     </div>
     <div class="cap c2">
-      <h1>Sob medida, ponto a ponto.</h1>
+      <h2>Sob medida, ponto a ponto.</h2>
       <p>Medimos cada vão e fixamos a malha com acabamento limpo, sem improviso.</p>
     </div>
     <div class="cap c3">
-      <h1>Criança e pet seguros. A vista <em>continua sua.</em></h1>
+      <h2>Criança e pet seguros. A vista <em>continua sua.</em></h2>
       <a class="btn" href="https://wa.me/5581983510588?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Redes%20Alpha%20e%20gostaria%20de%20um%20or%C3%A7amento." rel="noopener">Pedir orçamento pelo WhatsApp →</a>
     </div>
     <div class="prog" aria-hidden="true"><i id="bar"></i></div>
@@ -340,7 +339,7 @@ setText(0,true);mark(0);size();
 .galnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:20px;cursor:pointer}
 .galnav button:hover{border-color:var(--red)}
 </style>
-<section class="band" id="obras" style="background:var(--bg2)"><div class="wrap">
+<section class="band" id="obras" style="background:var(--bg2)" hidden><div class="wrap">
   <div class="head">
     <h2>Obras entregues.</h2>
     <div class="galnav"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Próxima">→</button></div>
@@ -419,7 +418,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 
 <script>
 {
-
+/* GALERIA DE OBRAS: false = seção "Obras entregues" e item "Obras" do menu ocultos, nenhuma foto é carregada.
+   Depois de subir as fotos reais em fotos/obra-01.jpg ... obra-12.jpg, troque para true. */
+const GALERIA_ATIVA = false;
 
 /* FOTOS: coloque os arquivos na pasta fotos/ com estes nomes. Sem a foto, aparece o fundo de cor. */
 const courts=[
@@ -447,7 +448,7 @@ const legendas=['Varanda com vista do mar','Varanda alta, vista da cidade','Gati
 const G=document.getElementById('gal'),obras=document.getElementById('obras'),navObras=document.querySelector('.nav a[href="#obras"]');
 let achou=0,testadas=0;
 obras.hidden=true;if(navObras)navObras.parentNode.hidden=true;
-legendas.forEach((c,i)=>{
+if(GALERIA_ATIVA)legendas.forEach((c,i)=>{
   const f='fotos/obra-'+String(i+1).padStart(2,'0')+'.jpg',fig=document.createElement('figure');
   fig.innerHTML=`<div class="pic has"><img src="${f}" alt="${c||'Obra da Redes Alpha'}"></div>${c?`<figcaption>${c}</figcaption>`:''}`;
   fig.hidden=true;fig.style.order=i;G.appendChild(fig);
@@ -485,7 +486,7 @@ function load(k){
   for(const i of order){
     const im=new Image();im.decoding='async';
     im.onload=()=>{frames[k][i]=im;count[k]++;if(k===set){ld.textContent='Carregando cena '+Math.round(count[k]/N*100)+'%';if(count[k]===N)ld.hidden=true;render()}};
-    im.src='f/'+k+'/'+String(i+1).padStart(3,'0')+'.webp';
+    im.src='f/'+k+'/'+String(i+1).padStart(3,'0')+'.webp?v=2';
   }
 }
 function nearest(arr,i){for(let d=0;d<N;d++){if(arr[i-d])return arr[i-d];if(arr[i+d])return arr[i+d]}return null}
