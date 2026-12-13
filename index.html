@@ -291,7 +291,7 @@ setText(0,true);mark(0);size();
 </style>
 <section class="band pets" id="pets"><div class="wrap split">
   <figure class="cat">
-    <video src="midia/gato.mp4" poster="midia/gato.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Gato encosta as patas na rede de proteção da varanda e a rede segura firme"></video>
+    <video src="midia/gato.mp4?v=2" poster="midia/gato.jpg?v=2" autoplay muted loop playsinline preload="metadata" aria-label="Gato encosta as patas na rede de proteção da varanda e a rede segura firme"></video>
   </figure>
   <div>
     <h2>Seu gato pode olhar a rua. Só não pode cair nela.</h2>
@@ -466,10 +466,10 @@ G.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefau
  if(gv){
   const swap=src=>{if(!gv.isConnected)return;const im=document.createElement('img');im.src=src;im.alt=gv.getAttribute('aria-label');im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';gv.replaceWith(im)};
   {gv.addEventListener('click',()=>gv.paused?gv.play():gv.pause());
-   gv.muted=true;gv.addEventListener('error',()=>swap('midia/gato.webp'));
-   const tryPlay=()=>{const p=gv.play();if(p&&p.catch)p.catch(()=>swap('midia/gato.webp'))};
+   gv.muted=true;gv.addEventListener('error',()=>swap('midia/gato.webp?v=2'));
+   const tryPlay=()=>{const p=gv.play();if(p&&p.catch)p.catch(()=>swap('midia/gato.webp?v=2'))};
    tryPlay();
-   setTimeout(()=>{if(gv.isConnected&&(gv.paused||gv.readyState<2))swap('midia/gato.webp')},2500);
+   setTimeout(()=>{if(gv.isConnected&&(gv.paused||gv.readyState<2))swap('midia/gato.webp?v=2')},2500);
   }
  }}
 /* ===== Cena cinematográfica (scroll-scrubbing) =====
