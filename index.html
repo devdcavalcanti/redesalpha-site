@@ -93,7 +93,7 @@ a{color:inherit}
 </style>
 <header class="hero" id="topo">
   <div class="stage">
-    <canvas id="scene" aria-label="Vídeo controlado pela rolagem: a câmera sai da sala, atravessa a porta da varanda e chega até a rede de proteção com vista para a praia"></canvas>
+    <canvas id="scene" aria-label="Vídeo controlado pela rolagem: a câmera se aproxima da rede de proteção da varanda, com vista para a praia"></canvas>
     <div class="cap c1">
       <h1>Proteção que não tira a sua vista.</h1>
       <p>Redes de proteção, telas anti-inseto, sombrite, grama sintética e varais, instalados sob medida.</p>
@@ -486,7 +486,7 @@ function load(k){
   for(const i of order){
     const im=new Image();im.decoding='async';
     im.onload=()=>{frames[k][i]=im;count[k]++;if(k===set){ld.textContent='Carregando cena '+Math.round(count[k]/N*100)+'%';if(count[k]===N)ld.hidden=true;render()}};
-    im.src='f/'+k+'/'+String(i+1).padStart(3,'0')+'.webp?v=2';
+    im.src='f/'+k+'/'+String(i+1).padStart(3,'0')+'.webp?v=3';
   }
 }
 function nearest(arr,i){for(let d=0;d<N;d++){if(arr[i-d])return arr[i-d];if(arr[i+d])return arr[i+d]}return null}
